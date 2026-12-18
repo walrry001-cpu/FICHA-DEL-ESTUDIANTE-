@@ -1,0 +1,17 @@
+ANEXO 3 - FICHA DE TRAYECTORIA EDUCATIVA DEL ESTUDIANTE
+I.E. San Ramon - Cajamarca
+Area: DPCC (tambien Ciencias Sociales)
+Docente: Paquita Isabel Arribasplata Chavarry
+
+COMO USARLO
+1. Descomprime la carpeta y abre index.html en el navegador (Chrome recomendado).
+2. Elige Ano, Area, Grado y Seccion.
+3. Sube la nomina (PDF, Word .docx o Excel) o pega la lista; revisa y confirma.
+4. Selecciona a cada estudiante, completa la ficha y usa "Imprimir / PDF".
+
+PARA PUBLICAR EN GITHUB PAGES
+Sube todo el contenido de esta carpeta (index.html, logo.png, carpeta icons) al repositorio.
+
+NOTAS
+- Los datos se guardan solo en el navegador de este equipo, por ano.
+- Para leer PDF, Word y Excel se necesita internet la primera vez.

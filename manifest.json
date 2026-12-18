@@ -1,0 +1,26 @@
+{
+ "name": "Anexo 3 · I.E. San Ramón",
+ "short_name": "Anexo 3 San Ramón",
+ "description": "Ficha de trayectoria educativa del estudiante (Anexo 3) · DPCC",
+ "start_url": "./index.html",
+ "scope": "./",
+ "display": "standalone",
+ "orientation": "portrait",
+ "background_color": "#ffffff",
+ "theme_color": "#1f4e8c",
+ "lang": "es",
+ "icons": [
+  {
+   "src": "icons/icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icons/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  }
+ ]
+}

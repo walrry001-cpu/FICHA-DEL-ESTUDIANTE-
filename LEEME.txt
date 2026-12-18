@@ -15,3 +15,8 @@ Sube todo el contenido de esta carpeta (index.html, logo.png, carpeta icons) al 
 NOTAS
 - Los datos se guardan solo en el navegador de este equipo, por ano.
 - Para leer PDF, Word y Excel se necesita internet la primera vez.
+
+INSTALAR EN EL CELULAR (necesita estar publicado en internet con https, por ejemplo GitHub Pages)
+- Android (Chrome): al abrir el enlace aparece un aviso azul "Instalar". Tambien esta el boton "Instalar app" arriba.
+- iPhone (Safari): Compartir > Agregar a inicio.
+- Cada celular guarda sus propios datos; para usarlo en otro celular, abre el mismo enlace e instalalo alli.

@@ -6,6 +6,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1f4e8c">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Anexo 3 San Ramón">
 <title>Anexo 3 · Ficha de Trayectoria Educativa · I.E. San Ramón</title>
 <style>
 :root{--bg:#eef1f5;--paper:#fff;--ink:#1d2433;--mut:#5b6577;--line:#b9c1cf;--acc:#1f4e8c;--accbg:#e8f0fb;--ok:#1b7f4c;--er:#c0392b}
@@ -20,6 +24,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 "Segoe UI",Ar
 .sec{color:var(--acc)!important}
 .dng{color:var(--er)!important}
 .brk{flex-basis:100%;height:0}
+#inst{display:none;background:#1f4e8c;color:#fff;padding:10px 14px;font-size:13px;align-items:center;gap:10px;flex-wrap:wrap}#inst.on{display:flex}#inst span{flex:1;min-width:200px}#inst button{font:inherit;font-weight:700;padding:7px 12px;border-radius:8px;border:1px solid #fff;background:#fff;color:#1f4e8c;cursor:pointer}#inst button.g{background:transparent;color:#fff}
 #msg{display:none;margin:10px auto 0;max-width:850px;padding:8px 12px;border-radius:8px;font-size:13px;background:#fff;border:1px solid var(--line)}
 #msg.ok{color:var(--ok);border-color:var(--ok)}#msg.er{color:var(--er);border-color:var(--er)}
 #empty{max-width:850px;margin:10px auto 0;padding:10px 14px;background:#fff8e6;border:1px solid #e6c36a;border-radius:8px;font-size:13px}
@@ -65,7 +70,7 @@ td.cal select{width:100%;font:inherit;font-weight:700;padding:5px;border:1px sol
 @media (max-width:640px){.sheet{padding:16px 12px;margin:0}.g2,.sig{grid-template-columns:1fr}table.r,table.r tbody,table.r tr,table.r td,table.r th{display:block;width:100%}table.r thead{display:none}table.r tr{border:1px solid var(--line);margin-bottom:8px}table.r td{border:0;border-bottom:1px solid #e3e7ee}td.q{width:100%;font-weight:600}}
 @media print{
  @page{size:A4;margin:14mm}
- body{background:#fff;font-size:11.5px}.bar,.toast,#msg,#empty,.modal{display:none!important}
+ body{background:#fff;font-size:11.5px}#inst,.bar,.toast,#msg,#empty,.modal{display:none!important}
  .sheet{box-shadow:none;margin:0;padding:0;max-width:none}
  textarea{border:1px solid var(--line);min-height:50px;overflow:visible}
  table,tr,.blk{break-inside:avoid}
@@ -77,6 +82,7 @@ td.cal select{width:100%;font:inherit;font-weight:700;padding:5px;border:1px sol
 </style>
 </head>
 <body>
+<div id="inst"><span id="instT">📲 Instala esta aplicación en tu celular para abrirla como cualquier app, incluso sin internet.</span><button id="instGo">Instalar</button><button id="instNo" class="g">Ahora no</button></div>
 
 <div class="bar">
   <label class="lb">Año
@@ -94,6 +100,7 @@ td.cal select{width:100%;font:inherit;font-weight:700;padding:5px;border:1px sol
   <button id="bAdd" class="sec">📋 Pegar lista / agregar</button>
   <button id="bPrint">🖨 Imprimir / PDF</button>
   <button id="bClear" class="sec">Limpiar ficha</button>
+  <button id="bInst" class="pri" style="display:none">📲 Instalar app</button>
   <button id="bDelYear" class="dng">🗑 Borrar año</button>
 </div>
 <div id="msg"></div>
@@ -199,13 +206,15 @@ td.cal select{width:100%;font:inherit;font-weight:700;padding:5px;border:1px sol
    Borra cachés, service workers y las fichas del Anexo 3 anterior (claves ficha3_*).
    No toca ninguna otra clave del navegador. */
 const P='a3sr:',BUILD='sr-20261218';
-(async function(){try{
+const CLEAN=(async function(){try{
   if(localStorage.getItem(P+'build')!==BUILD){
     Object.keys(localStorage).filter(k=>k.indexOf('ficha3_')===0).forEach(k=>localStorage.removeItem(k));
     if('caches' in window){const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}
     if('serviceWorker' in navigator){const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.unregister()))}
     localStorage.setItem(P+'build',BUILD)}
 }catch(e){}})();
+/* Registro del service worker (después de la limpieza) */
+CLEAN.then(()=>{if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{})});
 
 const $=s=>document.querySelector(s);
 const jget=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
@@ -424,6 +433,24 @@ function commit(replace){
   msg('Nómina de '+year+': '+NOM.length+' estudiantes'+(replace?'.':' ('+nuevos+' nuevos).'),'ok')}
 $('#bAppend').onclick=()=>commit(false);
 $('#bReplace').onclick=()=>commit(true);
+
+/* ============ Instalar como app ============ */
+let DIP=null;
+const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)&&!window.MSStream;
+const noInst=()=>{try{return localStorage.getItem(P+'noinst')==='1'}catch(e){return false}};
+function instUI(){
+  $('#bInst').style.display=DIP&&!standalone()?'':'none';
+  if(standalone()){$('#inst').classList.remove('on');return}
+  if(DIP&&!noInst()){$('#instT').textContent='📲 Instala esta aplicación en tu celular para abrirla como cualquier app, incluso sin internet.';$('#instGo').style.display='';$('#inst').classList.add('on')}
+  else if(ios&&!noInst()){$('#instT').innerHTML='📲 Para instalarla en tu iPhone: toca el botón <b>Compartir</b> (cuadro con flecha) y elige <b>“Agregar a inicio”</b>.';$('#instGo').style.display='none';$('#inst').classList.add('on')}
+  else $('#inst').classList.remove('on')}
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();DIP=e;instUI()});
+window.addEventListener('appinstalled',()=>{DIP=null;instUI();msg('Aplicación instalada. Búscala en la pantalla de inicio de tu celular.','ok')});
+async function doInstall(){if(!DIP)return;DIP.prompt();try{await DIP.userChoice}catch(e){}DIP=null;instUI()}
+$('#instGo').onclick=doInstall;$('#bInst').onclick=doInstall;
+$('#instNo').onclick=()=>{try{localStorage.setItem(P+'noinst','1')}catch(e){}$('#inst').classList.remove('on')};
+instUI();
 
 /* ============ Inicio ============ */
 renderAreas();setYear(year);
